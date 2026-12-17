@@ -1,0 +1,30 @@
+#IDE
+.idea/
+.vs/
+.vscode/
+
+#.NET build files
+**/bin/
+**/obj/
+
+#python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+#Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+#Logs
+*.log
+
+#OS files
+.DS_Stores
+Thumbs.db
+
+# JetBrains / IDE
+.idea/

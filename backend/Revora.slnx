@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Revora.api/">
+    <Project Path="Revora.api/Revora.Api.csproj" />
+  </Folder>
+  <Project Path="Revora.Application/Revora.Application.csproj" />
+  <Project Path="Revora.Domain/Revora.Domain.csproj" />
+  <Project Path="Revora.Infrastructure/Revora.Infrastructure.csproj" />
+  <Project Path="Revora.Tests/Revora.Tests.csproj" />
+</Solution>

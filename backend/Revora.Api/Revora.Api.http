@@ -1,0 +1,6 @@
+@Revora.Api_HostAddress = http://localhost:5262
+
+GET {{Revora.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
