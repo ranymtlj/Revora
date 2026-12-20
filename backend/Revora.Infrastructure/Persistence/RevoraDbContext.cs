@@ -55,6 +55,7 @@ public class RevoraDbContext : DbContext
         modelBuilder.Entity<RolePermission>().HasKey(x => new { x.RoleId, x.PermissionId });
         modelBuilder.Entity<PlanModule>().HasKey(x => new { x.PlanId, x.ModuleId });
         modelBuilder.Entity<TenantModule>().HasKey(x => new { x.TenantId, x.ModuleId });
+        modelBuilder.Entity<Invoice>().HasIndex(i => new { i.TenantId, i.InvoiceNumber }).IsUnique();
         
         // tenant filter on every class wearing the ITenantOwned badge
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

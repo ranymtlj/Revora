@@ -1,0 +1,49 @@
+@model TicketDetailsViewModel
+@using Revora.Domain.Enums
+@{ var t = Model.Ticket; }
+
+<h1>Ticket #@t.SupportTicketId: @t.Title</h1>
+
+@if (TempData["Error"] is string err)
+{
+    <p style="color:#b91c1c"><b>@err</b></p>
+}
+
+<p>
+    Customer: <b>@Model.CustomerName</b> |
+    Priority: <b>@t.Priority</b> |
+    Status: <b>@t.Status</b> |
+    Assigned to: <b>@(Model.AssigneeName ?? "nobody yet")</b>
+</p>
+<p>@t.Description</p>
+
+@if (t.Status != TicketStatus.Resolved && t.Status != TicketStatus.Closed)
+{
+    <form asp-action="Assign" asp-route-id="@t.SupportTicketId" method="post">
+        <select name="userId" asp-items="Model.Agents"></select>
+        <button type="submit">Assign</button>
+    </form>
+}
+
+@foreach (var next in Model.NextStatuses)
+{
+    <form asp-action="ChangeStatus" asp-route-id="@t.SupportTicketId" method="post" style="display:inline">
+        <input type="hidden" name="newStatus" value="@next" />
+        <button type="submit">Move to @next</button>
+    </form>
+}
+
+<h3>Customer timeline (last 10 events)</h3>
+<table border="1" cellpadding="6" style="border-collapse:collapse">
+    <tr><th>When (UTC)</th><th>Type</th><th>Description</th></tr>
+    @foreach (var e in Model.Events)
+    {
+        <tr>
+            <td>@e.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@e.EventType</td>
+            <td>@e.Description</td>
+        </tr>
+    }
+</table>
+
+<p><a asp-action="Index">Back to tickets</a></p>

@@ -1,0 +1,30 @@
+@model List<Revora.Domain.Entities.Customer>
+
+<h1>Customers</h1>
+
+<form method="get">
+    <input name="q" value="@ViewData["Query"]" placeholder="Search name or email" />
+    <button type="submit">Search</button>
+    <a asp-action="Create">+ New customer</a>
+</form>
+
+<table border="1" cellpadding="6" style="margin-top:12px; border-collapse:collapse">
+    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th></th></tr>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Name</td>
+            <td>@c.Email</td>
+            <td>@c.Phone</td>
+            <td>@c.CompanyName</td>
+            <td><a asp-action="Edit" asp-route-id="@c.CustomerId">Edit</a></td>
+        </tr>
+    }
+</table>
+
+@if (!Model.Any())
+{
+    <p>No customers yet.</p>
+}
+
+<p><a href="/">Home</a></p>

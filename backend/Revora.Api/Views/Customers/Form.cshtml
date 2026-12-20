@@ -1,0 +1,16 @@
+@model CustomerFormViewModel
+
+<h1>@(Model.CustomerId == 0 ? "New customer" : "Edit customer")</h1>
+
+<form asp-action="@(Model.CustomerId == 0 ? "Create" : "Edit")" method="post">
+    <input type="hidden" asp-for="CustomerId" />
+    <div asp-validation-summary="All" style="color:#b91c1c"></div>
+
+    <p><label asp-for="Name"></label><br /><input asp-for="Name" /></p>
+    <p><label asp-for="Email"></label><br /><input asp-for="Email" /></p>
+    <p><label asp-for="Phone"></label><br /><input asp-for="Phone" /></p>
+    <p><label asp-for="CompanyName"></label><br /><input asp-for="CompanyName" /></p>
+
+    <button type="submit">Save</button>
+    <a asp-action="Index">Cancel</a>
+</form>

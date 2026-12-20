@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Revora.Api.Data;
 using Revora.Api.Services;
 using Revora.Application.Common;
 using Revora.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Services
+// ---------- Services ----------
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -24,7 +25,16 @@ builder.Services.AddDbContext<RevoraDbContext>(options =>
 
 var app = builder.Build();
 
-// HTTP pipeline (the order matters)
+// ---------- Create tables if needed and seed starter data ----------
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<RevoraDbContext>();
+    await db.Database.MigrateAsync();
+    await DbSeeder.SeedAsync(db);
+    await DbSeeder.SeedSecondTenantAsync(db);
+}
+
+// ---------- HTTP pipeline (the order matters) ----------
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAuthentication();   // "who are you?"  must come BEFORE

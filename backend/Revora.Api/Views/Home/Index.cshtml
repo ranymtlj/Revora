@@ -1,2 +1,20 @@
 <h1>REVORA</h1>
-<p>MVC is working.</p>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <p>Signed in as <b>@User.Identity.Name</b></p>
+    <p>Tenant id: <b>@User.FindFirst("tenant_id")?.Value</b></p>
+    <p>Roles: <b>@string.Join(", ", User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value))</b></p>
+    
+    <p><a asp-controller="Customers" asp-action="Index">Customers</a></p>
+    <p><a asp-controller="Tickets" asp-action="Index">Tickets</a></p>
+
+    <form asp-controller="Account" asp-action="Logout" method="post">
+        <button type="submit">Sign out</button>
+    </form>
+}
+else
+{
+    <p>You are not signed in.</p>
+    <a asp-controller="Account" asp-action="Login">Sign in</a>
+}
