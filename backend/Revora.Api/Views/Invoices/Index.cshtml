@@ -1,0 +1,26 @@
+@model List<InvoiceRow>
+
+<h1>Invoices</h1>
+<p><a asp-action="Create">+ New invoice</a></p>
+
+<table border="1" cellpadding="6" style="border-collapse:collapse">
+    <tr><th>Number</th><th>Customer</th><th>Due</th><th>Total</th><th>Balance</th><th>Status</th></tr>
+    @foreach (var i in Model)
+    {
+        <tr>
+            <td><a asp-action="Details" asp-route-id="@i.InvoiceId">@i.InvoiceNumber</a></td>
+            <td>@i.CustomerName</td>
+            <td>@i.DueDate.ToString("yyyy-MM-dd")</td>
+            <td align="right">@i.Total.ToString("0.00")</td>
+            <td align="right">@i.Balance.ToString("0.00")</td>
+            <td>@i.Status</td>
+        </tr>
+    }
+</table>
+
+@if (!Model.Any())
+{
+    <p>No invoices yet.</p>
+}
+
+<p><a href="/">Home</a></p>

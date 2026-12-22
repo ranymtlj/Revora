@@ -1,0 +1,101 @@
+@model InvoiceDetailsViewModel
+@using Revora.Domain.Enums
+@{
+    var inv = Model.Invoice;
+    var canPay = inv.Status is InvoiceStatus.Issued or InvoiceStatus.PartiallyPaid or InvoiceStatus.Overdue;
+}
+
+<h1>Invoice @inv.InvoiceNumber</h1>
+
+@if (TempData["Error"] is string err)
+{
+    <p style="color:#b91c1c"><b>@err</b></p>
+}
+
+<p>
+    Customer: <b>@Model.CustomerName</b> |
+    Status: <b>@inv.Status</b> |
+    Issued: <b>@inv.IssueDate.ToString("yyyy-MM-dd")</b> |
+    Due: <b>@inv.DueDate.ToString("yyyy-MM-dd")</b>
+</p>
+
+<table border="1" cellpadding="6" style="border-collapse:collapse">
+    <tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Gross</th><th>Discount</th><th>Net</th><th>Tax</th><th>Line total</th></tr>
+    @foreach (var l in Model.Lines)
+    {
+        <tr>
+            <td>@l.Description</td>
+            <td align="right">@l.Quantity.ToString("0.##")</td>
+            <td align="right">@l.UnitPrice.ToString("0.00")</td>
+            <td align="right">@l.Result.Gross.ToString("0.00")</td>
+            <td align="right">@l.Result.Discount.ToString("0.00")</td>
+            <td align="right">@l.Result.Net.ToString("0.00")</td>
+            <td align="right">@l.Result.Tax.ToString("0.00")</td>
+            <td align="right">@l.Result.LineTotal.ToString("0.00")</td>
+        </tr>
+    }
+</table>
+
+<p>
+    Subtotal: <b>@Model.Subtotal.ToString("0.00")</b> |
+    Tax: <b>@Model.TaxTotal.ToString("0.00")</b> |
+    Total: <b>@inv.TotalAmount.ToString("0.00")</b> |
+    Balance: <b>@inv.Balance.ToString("0.00")</b>
+</p>
+
+@if (inv.Status == InvoiceStatus.Draft)
+{
+    <form asp-action="Issue" asp-route-id="@inv.InvoiceId" method="post" style="display:inline">
+        <button type="submit">Issue invoice</button>
+    </form>
+}
+
+@if (inv.Status is InvoiceStatus.Draft or InvoiceStatus.Issued or InvoiceStatus.Overdue)
+{
+    <form asp-action="Cancel" asp-route-id="@inv.InvoiceId" method="post" style="display:inline">
+        <button type="submit">Cancel invoice</button>
+    </form>
+}
+
+<h3>Payments</h3>
+<table border="1" cellpadding="6" style="border-collapse:collapse">
+    <tr><th>Date</th><th>Method</th><th>Amount</th><th>Status</th><th></th></tr>
+    @foreach (var p in inv.Payments.OrderBy(p => p.PaymentDate).ThenBy(p => p.PaymentId))
+    {
+        <tr>
+            <td>@p.PaymentDate.ToString("yyyy-MM-dd")</td>
+            <td>@p.PaymentMethod</td>
+            <td align="right">@p.Amount.ToString("0.00")</td>
+            <td>@p.Status</td>
+            <td>
+                @if (p.Status == PaymentStatus.Valid)
+                {
+                    <form asp-controller="Payments" asp-action="Cancel" asp-route-id="@p.PaymentId" method="post">
+                        <button type="submit">Cancel payment</button>
+                    </form>
+                }
+            </td>
+        </tr>
+    }
+</table>
+@if (!inv.Payments.Any())
+{
+    <p>No payments yet.</p>
+}
+
+@if (canPay)
+{
+    <h3>Record a payment</h3>
+    <form asp-controller="Payments" asp-action="Record" method="post">
+        <input type="hidden" name="invoiceId" value="@inv.InvoiceId" />
+        <p>Amount: <input type="number" name="amount" step="any" required /></p>
+        <p>Date: <input type="date" name="paymentDate" value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" /></p>
+        <p>
+            Method:
+            <select name="method" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select>
+        </p>
+        <button type="submit">Record payment</button>
+    </form>
+}
+
+<p><a asp-action="Index">Back to invoices</a></p>

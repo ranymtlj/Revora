@@ -709,7 +709,7 @@ namespace Revora.Infrastructure.Persistence.Migrations
                     b.Property<int>("TenantId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("integer");
 
                     b.HasKey("TimelineEventId");
@@ -1028,8 +1028,7 @@ namespace Revora.Infrastructure.Persistence.Migrations
                     b.HasOne("User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Revora.Domain.Entities.UserRole", b =>
